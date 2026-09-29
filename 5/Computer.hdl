@@ -8,7 +8,7 @@
  * When reset = 1, the program's execution restarts. 
  * Thus, to start running the currently loaded program,
  * set reset to 1, and then set it to 0. 
- * From this point onwards, the user is at the mercy of the software.
+ * From this point onwards, the user is at the mercy of the software. 
  * Depending on the program's code, and whether the code is correct,
  * the screen may show some output, the user may be expected to enter
  * some input using the keyboard, or the program may do some procerssing. 
@@ -18,5 +18,25 @@ CHIP Computer {
     IN reset;
 
     PARTS:
-    //// Replace this comment with your code.
+    
+    ROM32K(address=pc, out=cur); 
+    //address in ROM should be the program counter from CPU 
+    //output should be the next instruction
+
+    Memory(in=curvalue, load=loadRAM, address=address, out=curRAM);
+    //current output from the cpu as the input to RAM
+    //load RAM if the CPU is trying to write data
+    //address of ram is output from cpu
+    //current value of ram is an input to cpu
+
+    CPU(inM=curRAM, instruction=cur, reset=reset, outM=curvalue, writeM=loadRAM, addressM=address, pc=pc);
+    //instruction comes from the current value stored in ROM
+    //current value of ram is the memory input
+    //reset is an input
+    //output of CPU is passed to memory, as well as write control bit
+    //send the address from output of CPU to input of Memory
+    //program counter points to the next instruction to be executed
+    
+    
+    
 }

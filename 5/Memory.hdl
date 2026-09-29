@@ -25,6 +25,12 @@ CHIP Memory {
     OUT out[16];
 
     PARTS:
-	RAM16K(in=in, load=load, address=address, out=out);
+    DMux(in=load, sel=address[14], a=RAMload, b=ScreenORKeyboard);
+    DMux(in=ScreenORKeyboard, sel=address[13], a=Screenload, b=idc); //figure out where to send the load bit
+    Screen(in=in, load=Screenload, address=address[0..12], out=screencurrent);
+    Keyboard(out=keyboardcurrent);
+    RAM16K(in=in, load=RAMload, address=address[0..13], out=ramcurrent); 
+    Mux4Way16(a=ramcurrent, b=ramcurrent, c=screencurrent, d=keyboardcurrent, sel=address[13..14], out=out); //figure out what data is stored at current address
+    
     
 }

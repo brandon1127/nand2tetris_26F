@@ -32,5 +32,34 @@ CHIP CPU {
         pc[15];          // address of next instruction
 
     PARTS:
-	
+	Not(in=instruction[15], out=notin15);
+    Mux16(a=ALUout, b=instruction, sel=notin15, out=temp1);
+    Or(a=notin15, b=instruction[5], out=Aload);
+    ARegister(in=temp1, load=Aload, out=Aout, out[0..14]=addressM); // A register
+    Mux16(a=Aout, b=inM, sel=instruction[12], out=MorA);
+
+    And(a=instruction[4], b=instruction[15], out=Dload);
+    DRegister(in=ALUout, load=Dload, out=Dout); // D register
+
+    ALU(x=Dout, y=MorA, zx=instruction[11], nx=instruction[10], zy=instruction[9], ny=instruction[8], f=instruction[7],
+    no=instruction[6], out=ALUout, out=outM, zr=zr, ng=ng);
+
+    And(a=instruction[15], b=instruction[3], out=writeM);
+
+    And(a=zr, b=instruction[1], out=temp2); //Test JEQ result in temp2
+    And(a=ng, b=instruction[2], out=temp3); //Test JLT result in temp3
+    Not(in=zr, out=notzr); 
+    Not(in=ng, out=notng); 
+    And(a=notzr, b=notng, out=positive);
+    And(a=positive, b=instruction[0], out=temp4); //Test JGT result in temp4
+    And(a=instruction[0], b=instruction[1], out=temp5);
+    //And(a=instruction[2], b=temp5, out=temp6); //Will be 1 if jumping //redundant code!
+    Or(a=temp2, b=temp3, out=temp7);
+    Or(a=temp4, b=temp7, out=AnyJump); // Or to test if any of the jump bits are true
+    And(a=AnyJump, b=instruction[15], out=PCload);
+    Not(in=PCload, out=notPCload);
+    
+
+    PC(in=Aout, load=PCload, inc=notPCload, reset=reset, out[0..14]=pc);
+    
 }
