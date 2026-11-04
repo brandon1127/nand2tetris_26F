@@ -17,7 +17,7 @@ CHIP Computer {
 
     IN reset;
 
-    PARTS:
+    PARTS:                                                         
     
     ROM32K(address=pc, out=cur); 
     //address in ROM should be the program counter from CPU 
