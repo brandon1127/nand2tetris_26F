@@ -1,0 +1,96 @@
+/**
+ * A graphical brick for the Breakout game.
+ * Displayed as a filled rectangle that has a screen location,
+ * a width, and a height. It tracks whether it is currently active.
+ */
+class Brick {
+
+    field int x, y;           // the brick's screen location
+    field int width, height;  // the brick's width and height
+    field boolean active;     // true if the brick hasn't been broken yet
+
+    /** Constructs a new brick with the given location and dimensions. */
+    constructor Brick new(int Ax, int Ay, int Awidth, int Aheight) {
+        let x = Ax;
+        let y = Ay;
+        let width = Awidth;
+        let height = Aheight;
+        let active = true;
+        
+        do show(); // Draw the brick immediately upon creation
+        return this;
+    }
+
+    /** Deallocates the object's memory. */
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    /** Shows the brick on the screen. */
+    method void show() {
+        do Screen.setColor(true);
+        do draw();
+        return;
+    }
+
+    /** Hides the brick on the screen and marks it as broken. */
+    method void hide() {
+        let active = false;
+        do Screen.setColor(false);
+        do draw();
+        return;
+    }
+
+    /** Draws the brick. */
+    method void draw() {
+        // Jack's drawRectangle takes (left, top, right, bottom)
+        do Screen.drawRectangle(x, y, x + width, y + height);
+        return;
+    }
+
+    /** Returns whether the brick is still active (unbroken). */
+    method boolean isActive() {
+        return active;
+    }
+
+    /** Returns the brick's left edge. */
+    method int getLeft() {
+        return x;
+    }
+
+    /** Returns the brick's right edge. */
+    method int getRight() {
+        return x + width;
+    }
+
+    /** Returns the brick's top edge. */
+    method int getTop() {
+        return y;
+    }
+
+    /** Returns the brick's bottom edge. */
+    method int getBottom() {
+        return y + height;
+    }
+
+     /* Checks if the ball's coordinates intersect with this brick.
+     * If a hit is detected, it automatically hides the brick and returns true.
+     */
+    method boolean checkCollision(int ballLeft, int ballRight, int ballTop, int ballBottom) {
+        // If the brick is already broken, ignore the collision
+        if (~active) {
+            return false;
+        }
+
+        // Check if the ball's bounding box overlaps the brick's bounding box
+        if ((ballRight > x) & (ballLeft < (x + width)) & (ballBottom > y) & (ballTop < (y + height))) {
+            do hide(); // Automatically mark inactive and erase from screen
+            return true;
+        }
+
+        return false;
+
+    }
+
+}
